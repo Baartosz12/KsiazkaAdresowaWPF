@@ -1,33 +1,31 @@
-PRAGMA foreign_keys = ON;
+PRAGMA foreign_keys = ON; -- obsługa kluczy obcych
 
-CREATE TABLE IF NOT EXISTS Kategorie (
-    Id    INTEGER PRIMARY KEY AUTOINCREMENT,
-    Nazwa TEXT NOT NULL UNIQUE
+-- Tabela z kategoriami kontaktów
+CREATE TABLE IF NOT EXISTS kategorie (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nazwa TEXT NOT NULL UNIQUE
 );
 
-CREATE TABLE IF NOT EXISTS Kontakty (
-    Id             INTEGER PRIMARY KEY AUTOINCREMENT,
-    Imie           TEXT    NOT NULL CHECK (trim(Imie) <> ''),
-    Nazwisko       TEXT    NOT NULL DEFAULT '',
-    Telefon        TEXT    NOT NULL DEFAULT '',
-    Email          TEXT    NOT NULL DEFAULT '',
-    Adres          TEXT    NOT NULL DEFAULT '',
-    DataUrodzenia  TEXT    NULL,  -- format RRRR-MM-DD np 2026-12-24
-    KategoriaId    INTEGER NULL REFERENCES Kategorie(Id) ON DELETE SET NULL,
-    Notatki        TEXT    NOT NULL DEFAULT '',
-    Ulubiony       INTEGER NOT NULL DEFAULT 0 CHECK (Ulubiony IN (0, 1)),
-    SciezkaZdjecia TEXT    NULL   -- ścieżka do pliku ze zdjęciem
+-- Tabela z kontaktami (domyślnie pusta)
+CREATE TABLE IF NOT EXISTS kontakty (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    imie TEXT NOT NULL,
+    nazwisko TEXT NOT NULL,
+    telefon TEXT,
+    email TEXT,
+    ulica TEXT,
+    kod_pocztowy TEXT,
+    miasto TEXT,
+    data_urodzenia TEXT, -- format RRRR-MM-DD, np. 1995-12-16
+    kategoria_id INTEGER,
+    notatki TEXT,
+    czy_ulubiony INTEGER NOT NULL DEFAULT 0, -- 0 = nie, 1 = tak
+    zdjecie_sciezka TEXT, -- ścieżka do pliku ze zdjęciem
+    FOREIGN KEY (kategoria_id) REFERENCES kategorie(id) ON DELETE SET NULL
 );
 
-INSERT OR IGNORE INTO Kategorie (Id, Nazwa) VALUES
-    (1, 'Rodzina'),
-    (2, 'Praca'),
-    (3, 'Znajomi');
-
--- dane do testow 
-INSERT OR IGNORE INTO Kontakty
-    (Id, Imie, Nazwisko, Telefon, Email, Adres, DataUrodzenia, KategoriaId, Ulubiony)
-VALUES
-    (1, 'Anna',  'Nowak',      '+48 501 234 567', 'anna.nowak@email.com',       'ul. Długa 5, 30-001 Kraków',       '1990-03-22', 1, 0),
-    (2, 'Jan',   'Kowalski',   '+48 502 345 678', 'jan.kowalski@email.com',     'ul. Kwiatowa 12, 00-001 Warszawa', '1995-12-16', 2, 1),
-    (3, 'Piotr', 'Wiśniewski', '+48 503 456 789', 'piotr.wisniewski@email.com', 'ul. Morska 8, 80-001 Gdańsk',      '1988-07-04', 3, 0);
+-- Podstawowe kategorie
+INSERT INTO kategorie (nazwa) VALUES ('Rodzina');
+INSERT INTO kategorie (nazwa) VALUES ('Praca');
+INSERT INTO kategorie (nazwa) VALUES ('Znajomi');
+INSERT INTO kategorie (nazwa) VALUES ('Inne');
